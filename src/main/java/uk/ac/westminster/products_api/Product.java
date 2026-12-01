@@ -11,7 +11,7 @@ public abstract class Product {
     public Product(Long id, String name, double price) {
         this.id = id;
         this.name = name;
-        this.price = price;
+        setPrice(price);   // same rule as the setter: a price can never be negative
     }
 
     // No body - Product can't answer this, so every subclass MUST
@@ -22,8 +22,14 @@ public abstract class Product {
     public String getName() { return name; }
     public double getPrice() { return price; }
 
-    // Setters: used by the service to assign ids, and by Jackson to build a Product from a POST body
+    // Setters: used by the repository to assign ids, and by Jackson to build a Product from a POST body
     public void setId(Long id) { this.id = id; }
     public void setName(String name) { this.name = name; }
-    public void setPrice(double price) { this.price = price; }
+
+    public void setPrice(double price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+        this.price = price;
+    }
 }

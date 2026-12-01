@@ -4,7 +4,7 @@ public class DigitalProduct extends Product implements Discountable {
 
     private String downloadUrl;
     private double fileSizeMB;
-    private double discountedPrice;
+    private Double discountedPrice;   // null until a discount has been applied
 
     // no-arg constructor - Jackson needs this to build an object from incoming JSON
     public DigitalProduct() {
@@ -24,13 +24,17 @@ public class DigitalProduct extends Product implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
-        // Nothing is shipped, so the full rate applies
+        // Lecture 5 rule: a discount must be between 0 and 20% - anything else is rejected
+        if (rate < 0 || rate > 0.20) {
+            throw new IllegalArgumentException("Discount must be between 0 and 20%");
+        }
         this.discountedPrice = getPrice() * (1 - rate);
     }
 
     @Override
     public double getDiscountedPrice() {
-        return discountedPrice;
+        // No discount applied (or a rejected one) means the customer pays the full price
+        return discountedPrice == null ? getPrice() : discountedPrice;
     }
 
     public String getDownloadUrl() { return downloadUrl; }
